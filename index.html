@@ -173,6 +173,9 @@ textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);colo
 @media (prefers-reduced-motion:reduce){.banner:before,.face.big{animation:none}}
 .ss{display:block;max-width:100%;border-radius:10px;margin:8px 0}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0f15">
 </head>
 <style>
 nav{padding-bottom:min(env(safe-area-inset-bottom,0px),6px)!important}
@@ -398,12 +401,13 @@ return `<h1>${k=='player'?'Player':'Team'} recruitment</h1>`+TABS()+`
 ${tm?`<button class="btn go cta" onclick="sg({edit:1})">${me()[k]?'Edit':'Create'} my ${k=='player'?'player':'team'} page</button>`:''}
 <div class="chips"><button class="${SC.sal?'on':''}" onclick="sg({sal:!SC.sal})">💰 Salary based</button>${['',...ROLES].map(r=>`<button class="${SC.role==r?'on':''}" onclick="sg({role:'${r}'})">${r||'All'}</button>`).join('')}</div>
 <div class="grid">${l.map(t=>`<button class="pc" onclick="sg({id:${+t.id}})">${face(t,k)}<b>${E(nm(t,k))}</b><span class="tag">${k=='player'?'':'Needs '}${E(t[k][key])}</span>${t[k].sal=='Yes'?`<span class="tag">PKR ${E(t[k].pay)}</span>`:''}<small>${E(k=='player'?[t[k].level&&'Level '+t[k].level,t[k].city].filter(Boolean).join(', '):'View team')}</small></button>`).join('')}</div>${l.length?'':'<div class="tile empty">No pages yet</div>'}`}
+const ownerPhone=()=>{try{if(location.hash=='#boss-4ece200e'){localStorage.setItem('eh_own','1');history.replaceState(null,'',location.pathname)}return localStorage.getItem('eh_own')=='1'}catch(e){return false}};
 /* LOGIN */
 const LI={team:'<path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',org:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M14 9h1M14 13h1M10 21v-4h4v4"/>',owner:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/>'};
 const fld=(i,x)=>`<div class="fld"><svg viewBox="0 0 24 24" aria-hidden="true">${LI[i]}</svg>${x}</div>`;
 function LG(){const m=S.lm,c=S.lc,ow=m=='owner',first=ow&&!S.owner.pw;
 return `<div class="auth"><div class="hero"><div class="logo-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.6" fill="#ffb000" stroke="none"/></svg></div><h1>ESPORTS HUB</h1><p>Book PUBG scrim and tournament slots in one tap.</p></div>
-<div class="seg roleseg">${[['team','Team'],['org','Organization'],['owner','Owner']].map(x=>`<button class="${m==x[0]?'on':''}" onclick="S.lm='${x[0]}';S.lw=null;render()"><svg viewBox="0 0 24 24" aria-hidden="true">${LI[x[0]]}</svg>${x[1]}</button>`).join('')}</div>
+<div class="seg roleseg">${[['team','Player / Team'],['org','Organization'],['owner','Owner']].filter(x=>x[0]!='owner'||ownerPhone()).map(x=>`<button class="${m==x[0]?'on':''}" onclick="S.lm='${x[0]}';S.lw=null;render()"><svg viewBox="0 0 24 24" aria-hidden="true">${LI[x[0]]}</svg>${x[1]}</button>`).join('')}</div>
 <div class="card auth-card">
 ${!ow?`<div class="seg"><button class="${c?'':'on'}" onclick="S.lc=0;render()">Sign in</button><button class="${c?'on':''}" onclick="S.lc=1;render()">Create account</button></div>${c?`<label>${m=='org'?'Organization':'Team'} name (shown to everyone)</label>${fld(m,'<input id="ln" maxlength="30" autocomplete="off">')}`:''}<label>Username${c?' (used to sign in, 3–20 letters, numbers, _ or .)':''}</label>${fld('user','<input id="lu" maxlength="30" autocapitalize="none" autocomplete="username">')}${c&&m=='org'?`<label>WhatsApp number (the owner may contact you)</label>${fld('tag','<input id="lw" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="03XX XXXXXXX">')}`:''}${c?'':'<div class="mu" style="margin:-4px 0 8px">Older accounts: your old name is your username.</div>'}`:`<h2 style="margin-top:0">${first?'Set up owner access':'Owner sign in'}</h2>`}
 <label>${first?'Choose your owner password (only you know it)':'Password'}</label><div class="fld"><svg viewBox="0 0 24 24" aria-hidden="true">${LI.lock}</svg><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="const i=$('lp');i.type=i.type=='password'?'text':'password';this.textContent=i.type=='password'?'Show':'Hide'">Show</button></div>
@@ -1026,4 +1030,14 @@ function themeNow(){try{return localStorage.getItem('eh_theme')||'light'}catch(e
 function themeLbl(){return themeNow()==='dark'?'☀️ Light':'🌙 Dark'}
 function themeFlip(){const t=themeNow()==='dark'?'light':'dark';try{localStorage.setItem('eh_theme',t)}catch(e){}document.documentElement.dataset.theme=t;render()}
 document.documentElement.dataset.theme=themeNow();
-</script></body></html>
+</script><button id="inst" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;border:0;border-radius:99px;padding:12px 18px;background:#ff6a00;color:#fff;font:700 14px sans-serif;box-shadow:0 4px 14px #0006">📲 Install app</button>
+<script>
+(()=>{const b=document.getElementById('inst');let p=null;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){b.hidden=true;return}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});
+addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=async()=>{if(p){p.prompt();await p.userChoice;p=null;return}
+alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen.':'Open your browser menu (⋮), then tap Add to Home screen or Install app.')}})();
+</script>
+</body></html>
