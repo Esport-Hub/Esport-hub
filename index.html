@@ -154,7 +154,7 @@ details.more,details.gsec{border:1px solid var(--bd);border-radius:12px;margin-t
 .tiles,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tiles.three{grid-template-columns:repeat(3,1fr)}
 .tile{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}.tile small{display:block;color:var(--mu);font-size:12px}
 .tile .num{font:700 32px 'Barlow Condensed',sans-serif;color:var(--ac2)}.empty{text-align:center;color:var(--mu);padding:32px}
-.chips{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.chips button{flex:none;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:99px;padding:7px 13px;font:inherit;font-size:13px}.chips .on{border-color:var(--ac);color:var(--ac)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.chips.wrap{flex-wrap:wrap}.chips button{flex:none;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:99px;padding:7px 13px;font:inherit;font-size:13px}.chips .on{border-color:var(--ac);color:var(--ac)}
 .pc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-top:3px solid var(--ac);border-radius:14px;padding:14px 8px;font:inherit;overflow-wrap:anywhere}.pc small{color:var(--mu)}
 .face{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--ac2)}
 .hd{display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
@@ -328,8 +328,8 @@ const ROLES=['IGL','Assaulter','Entry fragger','Support','Sniper','Scout','Flex'
 const DEV=['iPhone','iPad','Samsung','Xiaomi / Redmi / POCO','OnePlus','Infinix','Tecno','Vivo','Oppo','Realme','Asus ROG','Other Android'];
 const LANG=['Urdu','Punjabi','Pashto','Sindhi','Balochi','Saraiki','English','Other'];
 const TIER=['Bronze','Silver','Gold','Platinum','Diamond','Crown','Ace','Ace Master','Ace Dominator','Conqueror'];
-const PF=[['ign','In-game name'],['pid','PUBG ID'],['level','ID level'],['role','Role',ROLES],['has','Team status',['Looking for a team','In a team']],['device','Phone or device'],['lang','Main language',LANG],['lang2','Other languages'],['age','Age'],['city','City'],['fingers','Finger layout',['4 finger claw','2 thumbs','3 finger claw','5 finger claw','6 finger claw']],['gyro','Gyroscope',['Always on','Scope only','Off']],['maps','Best maps'],['time','Daily practice time'],['net','Internet and ping'],['about','Tournaments and results'],['montage','Do you have a montage?',['No','Yes']],['note','Note (optional)']];
-const TF=[['title','Team name'],['need','Role you need',['None, full squad',...ROLES]],['city','City'],['lang','Team language',LANG],['time','Practice timing'],['about','Achievements'],['note','Note (optional)']];
+const PF=[['ign','In-game name (blank = Anonymous)'],['pid','PUBG ID'],['level','ID level'],['role','Roles (pick one or more)',ROLES,1],['has','Team status',['Looking for a team','In a team']],['device','Phone or device'],['lang','Main language',LANG],['lang2','Other languages'],['age','Age'],['city','City'],['fingers','Finger layout',['4 finger claw','2 thumbs','3 finger claw','5 finger claw','6 finger claw']],['gyro','Gyroscope',['Always on','Scope only','Off']],['maps','Best maps'],['time','Daily practice time'],['net','Internet and ping'],['about','Tournaments and results'],['montage','Do you have a montage?',['No','Yes']],['note','Note (optional)']];
+const TF=[['title','Team name'],['need','Roles you need (pick one or more)',ROLES,1],['city','City'],['lang','Team language',LANG],['time','Practice timing'],['about','Achievements'],['note','Note (optional)']];
 const MF=PF.filter(f=>['ign','pid','level','role','device','lang'].includes(f[0]));
 const roster=c=>[1,2,3,4,5].filter(i=>c['p'+i+'_ign']&&/^\d{5,15}$/.test(c['p'+i+'_pid']||'')&&c['p'+i+'_level']).length;
 const full=c=>c&&roster(c)>=4&&c.adult=='Yes';
@@ -343,7 +343,10 @@ function logo(t,name){if(t.logo)return t.logo;let h=0;for(const ch of String(t.i
 const shape=['M50 4L92 20V55Q85 85 50 97Q15 85 8 55V20Z','M50 3L93 27V73L50 97L7 73V27Z','M50 3A47 47 0 1 1 49.9 3Z'][(h>>>9)%3];
 return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${a},85%,55%)"/><stop offset="1" stop-color="hsl(${(a+60)%360},80%,25%)"/></linearGradient><path d="${shape}" fill="url(#g)"/><text x="50" y="64" font-size="38" font-weight="900" font-family="sans-serif" text-anchor="middle" fill="#fff">${i}</text></svg>`)}
 const face=(t,k)=>`<img class="face" alt="" src="${logo(t,nm(t,k))}">`;
-const fields=(a,o,pre='')=>a.map(f=>f[2]?sel(pre+f[0],f[1],o,f[2]):inp(pre+f[0],f[1],o)).join('');
+const rl=v=>String(v||'').split(', ').filter(Boolean);
+function multi(k,l,o){const v=rl(SC.d[k]??o[k]);return `<label>${l}</label><div class="chips wrap">${ROLES.map(r=>`<button type="button" class="${v.includes(r)?'on':''}" onclick="togRole('${k}','${r}')">${r}</button>`).join('')}</div>`}
+function togRole(k,r){const o=SC.edit==1&&S.me.r=='owner'?(((S.teams.find(t=>t.id==SC.id)||{}).page||(S.teams.find(t=>t.id==SC.id)||{}).player)||{}):(me()[SC.view]||{});const v=rl(SC.d[k]??o[k]),i=v.indexOf(r);i<0?v.push(r):v.splice(i,1);SC.d[k]=v.join(', ');render()}
+const fields=(a,o,pre='')=>a.map(f=>f[3]?multi(pre+f[0],f[1],o):f[2]?sel(pre+f[0],f[1],o,f[2]):inp(pre+f[0],f[1],o)).join('');
 const shot=(k,l,o)=>{const v=SC.d[k]||o[k];return `<label>${l}</label>${v?`<img class="ss" alt="" src="${E(v)}">`:''}<input type="file" accept="image/*" onchange="shrink(this.files[0],720,'image/jpeg',x=>{SC.d['${k}']=x;render()})">`};
 function SALF(k,o){const on=(SC.d.sal??o.sal)=='Yes';
 return `<label>Salary based?</label><select onchange="SC.d.sal=this.value;render()"><option>No</option><option${on?' selected':''}>Yes</option></select>${on?inp('pay',k=='player'?'Salary you expect (PKR per month)':'Salary you can give (PKR per month)',o)+inp('social','Media handles (TikTok, YouTube, Instagram)',o)+(k=='player'?inp('exp','Your PUBG experience',o):'')+sel('trial',k=='player'?'I will give one trial session':'We will hold one trial session',o,['No','Yes']):''}`}
@@ -352,9 +355,9 @@ function SAL(t,k){const c=t[k];if(c.sal!='Yes'||!salOK(k,c))return '';const u=/^
 return `<div class="card info"><h3>${k=='player'?'Expected salary':'Salary offered'}: PKR ${E(c.pay)} a month</h3><p>${k=='player'?(t.trial?'✅ Trial passed':'Trial session pending'):'One trial session before joining'}</p><p>${u?`<a href="${E(c.social)}" target="_blank" rel="noopener">${E(c.social)}</a>`:E(c.social)}</p>${k=='player'?`<p>${E(c.exp)}</p>`:''}</div>${k=='player'&&S.me.r=='owner'?`<button class="btn go cta" onclick="passTrial(${+t.id})">${t.trial?'Remove trial passed':'Mark trial passed'}</button>`:''}`}
 function passTrial(id){const t=S.teams.find(x=>x.id==id);if(S.me.r!='owner'||!t)return;t.trial=t.trial?0:1;save();render()}
 function saveCard(k){const t=me(),c={...(t[k]||{}),...SC.d};
-(k=='player'?PF:TF).forEach(f=>{if(f[2]&&!c[f[0]])c[f[0]]=f[2][0]});
+(k=='player'?PF:TF).forEach(f=>{if(f[2]&&!f[3]&&!c[f[0]])c[f[0]]=f[2][0]});if(k=='player'){c.role=c.role||'Flex';c.ign=(c.ign||'').trim()||'Anonymous'}
 if(k=='page')[1,2,3,4,5].forEach(i=>{if(c['p'+i+'_ign'])MF.forEach(f=>{if(f[2]&&!c['p'+i+'_'+f[0]])c['p'+i+'_'+f[0]]=f[2][0]})});
-if(k=='player'&&(!c.ign||!/^\d{5,15}$/.test(c.pid||'')))return toast('Enter your in-game name and numeric PUBG ID');
+if(k=='player'&&!/^\d{5,15}$/.test(c.pid||''))return toast('Enter your numeric PUBG ID');
 if(k=='page'&&!c.title)return toast('Enter your team name');
 if(!c.contact)return toast('Add a WhatsApp number or Discord');
 if(c.sal=='Yes'){c.trial=c.trial||'No';if(!salOK(k,c))return toast(k=='player'?'For salary: fill amount, media handles, experience and accept the trial':'For salary: fill amount, media handles and accept the trial')}
@@ -376,26 +379,26 @@ function fmt(x){let h='',u=0;x.split('\n').map(l=>l.trim()).filter(Boolean).forE
 function POSTS(){const l=S.teams.filter(t=>t.owned&&!t.offer);
 if(SC.edit==2){const o=(S.teams.find(t=>t.id==SC.id)||{}).offer||{};return `<button class="link" onclick="sg({})">← Back</button><div class="card">${inp('brand','Sponsor name',o)}<label>Offer and requirements</label><textarea rows="10" oninput="SC.d.give=this.value">${val('give',o)}</textarea><button class="btn go cta" onclick="saveOffer()">Publish sponsor</button></div>`}
 const sp=S.teams.filter(t=>t.offer).map(o=>{const a=S.teams.filter(t=>full(t.page)&&(t.page.applied||[]).includes(o.id));return `<div class="card"><h3>${E(o.offer.brand)}</h3><button class="btn" onclick="sg({edit:2,id:${+o.id}})">Edit</button> <button class="btn dng" onclick="delPost(${+o.id})">Delete</button>${a.map(t=>`<details><summary>${E(t.page.title)}</summary>${reach(t.page.contact)}${[1,2,3,4,5].filter(i=>t.page['p'+i+'_ign']).map(i=>`<h4>${E(t.page['p'+i+'_ign'])}</h4>${tiles(MF,t.page,'p'+i+'_')}`).join('')}</details>`).join('')||'<p class="mu">No applications yet</p>'}</div>`}).join('');
-if(SC.edit){const o=l.find(t=>t.id==SC.id)||{},k=o.page?'page':'player',c=o[k]||{},v={kind:k=='page'?'Team':'Player',title:c.ign||c.title,role:c.role||c.need,text:c.text,contact:c.contact};
-return `<button class="link" onclick="sg({})">← Back</button><div class="card">${sel('kind','Page for',v,['Team','Player'])}${inp('title','Name',v)}${sel('role','Role',v,ROLES)}<label>All info (end headings with : and start points with *)</label><textarea rows="14" oninput="SC.d.text=this.value">${val('text',v)}</textarea>${inp('contact','WhatsApp number or Discord ID',v,'03XXXXXXXXX')}<button class="btn go cta" onclick="savePost()">Publish page</button></div>`}
+if(SC.edit){const o=l.find(t=>t.id==SC.id)||{},k=o.pk||(o.page?'page':'player'),c=o[k]||{},v={kind:k=='page'?'Team':'Player',title:c.ign||c.title,role:c.role||c.need,text:c.text,contact:c.contact};
+return `<button class="link" onclick="sg({})">← Back</button><div class="card"><label>This page is for</label><div class="tabs">${['Team','Player'].map(x=>`<button type="button" class="${(SC.d.kind||v.kind)==x?'on':''}" onclick="SC.d.kind='${x}';render()">${x}</button>`).join('')}</div>${inp('title','Name (blank = Anonymous for players)',v)}${multi('role','Roles (pick one or more)',v)}<label>All info (end headings with : and start points with *)</label><textarea rows="14" oninput="SC.d.text=this.value">${val('text',v)}</textarea>${inp('contact','WhatsApp number or Discord ID',v,'03XXXXXXXXX')}<button class="btn go cta" onclick="savePost()">Publish page</button></div>`}
 return `<button class="link" onclick="S.tab='home';sg({})">← Back</button><h1>Team and player pages</h1><button class="btn go cta" onclick="sg({edit:1})">Add new page</button><button class="btn go cta" onclick="sg({edit:2})">Add sponsor</button>`+sp+`<h2>Pages</h2>`+l.map(t=>{const c=t.page||t.player;return `<div class="card"><h3>${E(c.title||c.ign)}</h3><button class="btn" onclick="sg({edit:1,id:${+t.id}})">Edit</button> <button class="btn dng" onclick="delPost(${+t.id})">Delete</button></div>`}).join('')}
 function savePost(){if(S.me.r!='owner')return;let t=S.teams.find(x=>x.id==SC.id&&x.owned);const c=t&&(t.page||t.player)||{},d=SC.d;
-const kind=d.kind||(t&&t.page||!t?'Team':'Player'),title=d.title??c.title??c.ign,text=d.text??c.text,contact=d.contact??c.contact;
+const kind=d.kind||(t?(t.pk=='player'||(!t.pk&&t.player)?'Player':'Team'):'Team'),title=((d.title??c.title??c.ign)||'').trim()||(kind=='Player'?'Anonymous':''),text=d.text??c.text,contact=d.contact??c.contact;
 if(!title||!text||!contact)return toast('Add name, info and contact');
 const role=d.role||c.role||c.need||ROLES[0],n={text,contact,at:Date.now()};
 if(!t){const id=Date.now();t={id,user:'post_'+id,owned:1};S.teams.push(t)}
-t.name=title;t.page=kind=='Team'?{...n,title,need:role}:null;t.player=kind=='Player'?{...n,ign:title,role}:null;save();toast('Page published');sg({})}
+t.pk=kind=='Team'?'page':'player';t.name=title;t.page=kind=='Team'?{...n,title,need:role}:null;t.player=kind=='Player'?{...n,ign:title,role}:null;save();toast('Page published');sg({})}
 function delPost(id){if(S.me.r!='owner'||!confirm('Delete this page?'))return;S.teams=S.teams.filter(t=>t.id!=id);save();sg({})}
 const tiles=(a,c,pre='')=>`<div class="tiles">${a.filter(f=>c[pre+f[0]]&&!['ign','title','about'].includes(f[0])).map(f=>`<div class="tile"><small>${f[1]}</small><b>${E(c[pre+f[0]])}</b></div>`).join('')}</div>`;
 function PAGE(t,k){const c=t[k],body=c.text||c.about,info=k=='player'?PF.filter(f=>f[0]!='role'):TF.filter(f=>f[0]!='need');
-return `<button class="link" onclick="sg({})">← Back</button><div class="banner"><img class="face big" alt="" src="${logo(t,nm(t,k))}"><h1>${E(nm(t,k))}</h1><span class="pill">${k=='page'?'Needs':'Role'}: ${E(c.role||c.need)}</span></div>${reach(c.contact||'')}${SAL(t,k)}${c.text?'':tiles(info,c)}${body?`<div class="card info">${fmt(body)}</div>`:''}`}
+return `<button class="link" onclick="sg({})">← Back</button><div class="banner"><img class="face big" alt="" src="${logo(t,nm(t,k))}"><h1>${E(nm(t,k))}</h1><span class="pill">${k=='page'?'Needs':'Role'}: ${E(c.role||c.need||'Full squad')}</span></div>${reach(c.contact||'')}${SAL(t,k)}${c.text?'':tiles(info,c)}${body?`<div class="card info">${fmt(body)}</div>`:''}`}
 function FORM(k){const o=me()[k]||{};
 return `<button class="link" onclick="sg({})">← Back</button><div class="card">${fields(k=='player'?PF:TF,o)}${SALF(k,o)}${inp('contact','WhatsApp number or Discord ID',o,'03XXXXXXXXX or name#1234')}<p class="mu">Everyone can see this page and contact. If you are under 18, ask a parent first and use their number.</p><button class="btn go cta" onclick="saveCard('${k}')">Publish page</button>${me()[k]?`<button class="link" onclick="removeCard('${k}')">Remove my page</button>`:''}</div>`}
 function SCOUT(){const k=SC.view,tm=S.me.r=='team';
 if(k=='spon')return SPON();
 if(SC.edit&&tm)return FORM(k);
 if(SC.id!=null){const t=S.teams.find(x=>x.id==SC.id);if(t&&t[k])return PAGE(t,k)}
-const all=S.teams.filter(t=>t[k]),key=k=='player'?'role':'need',l=all.filter(t=>(!SC.role||t[k][key]==SC.role)&&(!SC.sal||t[k].sal=='Yes')).sort((a,b)=>b[k].at-a[k].at);
+const all=S.teams.filter(t=>t[k]&&(!t.owned||(t.pk||(t.page?'page':'player'))==k)),key=k=='player'?'role':'need',l=all.filter(t=>!t.owned||(t.pk||(t.page?'page':'player'))==k).filter(t=>(!SC.role||rl(t[k][key]).includes(SC.role))&&(!SC.sal||t[k].sal=='Yes')).sort((a,b)=>b[k].at-a[k].at);
 return `<h1>${k=='player'?'Player':'Team'} recruitment</h1>`+TABS()+`
 <div class="tiles">${[[all.length,k=='player'?'Players':'Teams'],[all.filter(t=>Date.now()-t[k].at<6048e5).length,'This week']].map(x=>`<div class="tile"><b class="num">${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>
 ${tm?`<button class="btn go cta" onclick="sg({edit:1})">${me()[k]?'Edit':'Create'} my ${k=='player'?'player':'team'} page</button>`:''}
