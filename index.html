@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f15"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://esport-hub-e4354-default-rtdb.firebaseio.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b0f15"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://esport-hub-e4354-default-rtdb.firebaseio.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Esports Hub</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -1035,7 +1035,9 @@ document.documentElement.dataset.theme=themeNow();
 (()=>{const b=document.getElementById('inst');let p=null;
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){b.hidden=true;return}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});
+const NO='eh_inst_no';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e;let t=0;try{t=localStorage.getItem(NO)}catch(x){}
+if(!t)addEventListener('pointerup',async()=>{if(!p)return;const q=p;p=null;q.prompt();const r=await q.userChoice;if(r.outcome!='accepted'){p=q;try{localStorage.setItem(NO,'1')}catch(x){}}},{once:true})});
 addEventListener('appinstalled',()=>b.hidden=true);
 b.onclick=async()=>{if(p){p.prompt();await p.userChoice;p=null;return}
 alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen.':'Open your browser menu (⋮), then tap Add to Home screen or Install app.')}})();
